@@ -1,52 +1,18 @@
-console.log('hello world');
-
-
+// Previous / next buttons for the banner sliders.
 document.addEventListener('DOMContentLoaded', () => {
-    const slides = document.querySelectorAll('input[name="slides"]');
-    const labels = document.querySelectorAll('.navigation label');
-    let currentSlide = 0;
+    const next = document.getElementById('next');
+    const prev = document.getElementById('prev');
+    if (!next || !prev) return;
 
-    function updateActiveLabel() {
-        labels.forEach(label => label.classList.remove('active'));
-        labels[currentSlide].classList.add('active');
+    // Only use slides that have a matching dot, since the CSS only positions those.
+    const dots = document.querySelectorAll('.navigation label');
+    const slides = Array.from(document.querySelectorAll('input[name="slides"]')).slice(0, dots.length);
+
+    function move(step) {
+        const current = slides.findIndex(slide => slide.checked);
+        slides[(current + step + slides.length) % slides.length].checked = true;
     }
 
-    document.getElementById('next').addEventListener('click', () => {
-        slides[currentSlide].checked = false;
-        currentSlide = (currentSlide + 1) % slides.length;
-        slides[currentSlide].checked = true;
-        updateActiveLabel();
-    });
-
-    document.getElementById('prev').addEventListener('click', () => {
-        slides[currentSlide].checked = false;
-        currentSlide = (currentSlide - 1 + slides.length) % slides.length;
-        slides[currentSlide].checked = true;
-        updateActiveLabel();
-    });
-
-    // Initialize the first active label
-    updateActiveLabel();
-});
-
-document.getElementById('prev').addEventListener('click', function() {
-    let currentSlide = document.querySelector('input[name="slides"]:checked');
-    let prevSlide = currentSlide.previousElementSibling;
-
-    if (prevSlide && prevSlide.name === 'slides') {
-        prevSlide.checked = true;
-    } else {
-        document.getElementById('slide4').checked = true;
-    }
-});
-
-document.getElementById('next').addEventListener('click', function() {
-    let currentSlide = document.querySelector('input[name="slides"]:checked');
-    let nextSlide = currentSlide.nextElementSibling;
-
-    if (nextSlide && nextSlide.name === 'slides') {
-        nextSlide.checked = true;
-    } else {
-        document.getElementById('slide1').checked = true;
-    }
+    next.addEventListener('click', () => move(1));
+    prev.addEventListener('click', () => move(-1));
 });
